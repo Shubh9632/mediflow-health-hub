@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -13,7 +12,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { PersonAdd, UserPlus } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import PatientsList, { Patient } from '@/components/patients/PatientsList';
 
 // Mock patients data

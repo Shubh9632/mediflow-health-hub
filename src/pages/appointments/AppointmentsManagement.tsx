@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -16,9 +15,10 @@ import { useToast } from '@/hooks/use-toast';
 import { CalendarPlus, Calendar, Filter, RefreshCcw } from 'lucide-react';
 import AppointmentsList from '@/components/dashboard/AppointmentsList';
 import { toast } from 'sonner';
+import { Appointment, AppointmentStatus } from '@/types/appointment';
 
 // Mock appointments data
-const mockAppointments = [
+const mockAppointments: Appointment[] = [
   {
     id: '1',
     patientName: 'John Smith',
@@ -26,7 +26,7 @@ const mockAppointments = [
     specialty: 'Cardiology',
     date: '2025-05-22',
     time: '09:30 AM',
-    status: 'scheduled' as const,
+    status: 'scheduled',
     reason: 'Follow-up after medication change'
   },
   {
@@ -36,7 +36,7 @@ const mockAppointments = [
     specialty: 'Neurology',
     date: '2025-05-22',
     time: '11:15 AM',
-    status: 'completed' as const,
+    status: 'completed',
     reason: 'MRI results review'
   },
   {
@@ -46,7 +46,7 @@ const mockAppointments = [
     specialty: 'Cardiology',
     date: '2025-05-23',
     time: '02:00 PM',
-    status: 'pending' as const,
+    status: 'pending',
     reason: 'Chest pain evaluation'
   },
   {
@@ -56,7 +56,7 @@ const mockAppointments = [
     specialty: 'Pediatrics',
     date: '2025-05-25',
     time: '10:00 AM',
-    status: 'scheduled' as const,
+    status: 'scheduled',
     reason: 'Annual checkup'
   },
   {
@@ -66,7 +66,7 @@ const mockAppointments = [
     specialty: 'Dermatology',
     date: '2025-05-26',
     time: '01:30 PM',
-    status: 'scheduled' as const,
+    status: 'scheduled',
     reason: 'Skin rash examination'
   }
 ];
@@ -90,7 +90,7 @@ const mockPatients = [
 
 const AppointmentsManagement = () => {
   const { user } = useAuth();
-  const [appointments, setAppointments] = useState(mockAppointments);
+  const [appointments, setAppointments] = useState<Appointment[]>(mockAppointments);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [newAppointmentForm, setNewAppointmentForm] = useState({
     patientId: '',
@@ -131,7 +131,7 @@ const AppointmentsManagement = () => {
       specialty: doctor.specialty,
       date: newAppointmentForm.date,
       time: newAppointmentForm.time,
-      status: 'pending' as const,
+      status: 'pending' as AppointmentStatus,
       reason: newAppointmentForm.reason
     };
     
@@ -156,13 +156,13 @@ const AppointmentsManagement = () => {
           switch (action) {
             case 'approve':
               toast.success(`Appointment approved`);
-              return { ...appointment, status: 'scheduled' as const };
+              return { ...appointment, status: 'scheduled' as AppointmentStatus };
             case 'cancel':
               toast.info(`Appointment cancelled`);
-              return { ...appointment, status: 'cancelled' as const };
+              return { ...appointment, status: 'cancelled' as AppointmentStatus };
             case 'complete':
               toast.success(`Appointment marked as completed`);
-              return { ...appointment, status: 'completed' as const };
+              return { ...appointment, status: 'completed' as AppointmentStatus };
             default:
               return appointment;
           }

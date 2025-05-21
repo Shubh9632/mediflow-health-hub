@@ -5,9 +5,10 @@ import { Button } from '@/components/ui/button';
 import StatsCard from '@/components/dashboard/StatsCard';
 import AppointmentsList from '@/components/dashboard/AppointmentsList';
 import { toast } from 'sonner';
+import { Appointment, AppointmentStatus } from '@/types/appointment';
 
 // Mock appointments data
-const mockAppointments = [
+const mockAppointments: Appointment[] = [
   {
     id: '1',
     patientName: 'John Smith',
@@ -15,7 +16,7 @@ const mockAppointments = [
     specialty: 'Cardiology',
     date: '2025-05-22',
     time: '09:30 AM',
-    status: 'scheduled' as const,
+    status: 'scheduled',
     reason: 'Follow-up after medication change'
   },
   {
@@ -25,7 +26,7 @@ const mockAppointments = [
     specialty: 'Neurology',
     date: '2025-05-22',
     time: '11:15 AM',
-    status: 'pending' as const,
+    status: 'pending',
     reason: 'MRI results review'
   },
   {
@@ -35,7 +36,7 @@ const mockAppointments = [
     specialty: 'Cardiology',
     date: '2025-05-22',
     time: '02:00 PM',
-    status: 'pending' as const,
+    status: 'pending',
     reason: 'Chest pain evaluation'
   },
   {
@@ -45,13 +46,13 @@ const mockAppointments = [
     specialty: 'Pediatrics',
     date: '2025-05-22',
     time: '03:30 PM',
-    status: 'scheduled' as const,
+    status: 'scheduled',
     reason: 'Annual checkup'
   }
 ];
 
 const ReceptionistDashboard = () => {
-  const [appointments, setAppointments] = React.useState(mockAppointments);
+  const [appointments, setAppointments] = React.useState<Appointment[]>(mockAppointments);
 
   const handleAppointmentAction = (appointmentId: string, action: 'approve' | 'cancel') => {
     setAppointments(prevAppointments =>
@@ -60,10 +61,10 @@ const ReceptionistDashboard = () => {
           switch (action) {
             case 'approve':
               toast.success(`Appointment with ${appointment.patientName} approved`);
-              return { ...appointment, status: 'scheduled' as const };
+              return { ...appointment, status: 'scheduled' as AppointmentStatus };
             case 'cancel':
               toast.info(`Appointment with ${appointment.patientName} cancelled`);
-              return { ...appointment, status: 'cancelled' as const };
+              return { ...appointment, status: 'cancelled' as AppointmentStatus };
             default:
               return appointment;
           }

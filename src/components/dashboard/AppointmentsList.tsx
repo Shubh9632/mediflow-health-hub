@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { 
   Table, 
@@ -12,20 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Clock, CheckCircle2, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-// Define appointment types
-type AppointmentStatus = 'scheduled' | 'completed' | 'cancelled' | 'pending';
-
-interface Appointment {
-  id: string;
-  patientName: string;
-  doctorName?: string;
-  specialty?: string;
-  date: string;
-  time: string;
-  status: AppointmentStatus;
-  reason?: string;
-}
+import { Appointment, AppointmentStatus } from '@/types/appointment';
 
 interface AppointmentsListProps {
   appointments: Appointment[];
