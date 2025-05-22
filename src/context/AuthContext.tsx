@@ -58,6 +58,7 @@ interface AuthContextType {
   logout: () => void;
   isLoading: boolean;
   forgotPassword: (email: string) => Promise<boolean>;
+  redirectToDashboard: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -72,7 +73,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const storedUser = localStorage.getItem('hmis_user');
     if (storedUser) {
       try {
-        setUser(JSON.parse(storedUser));
+        const parsedUser = JSON.parse(storedUser);
+        setUser(parsedUser);
+        // Redirect to appropriate dashboard if on login page
+        if (window.location.pathname === '/login') {
+          redirectToDashboardBasedOnRole(parsedUser.role);
+        }
       } catch (error) {
         console.error('Failed to parse stored user:', error);
         localStorage.removeItem('hmis_user');
@@ -80,6 +86,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     setIsLoading(false);
   }, []);
+
+  const redirectToDashboardBasedOnRole = (role: UserRole) => {
+    switch (role) {
+      case 'admin':
+        navigate('/admin');
+        break;
+      case 'doctor':
+        navigate('/doctor');
+        break;
+      case 'receptionist':
+        navigate('/receptionist');
+        break;
+      case 'patient':
+        navigate('/patient');
+        break;
+      default:
+        navigate('/login');
+    }
+  };
+
+  const redirectToDashboard = () => {
+    if (user) {
+      redirectToDashboardBasedOnRole(user.role);
+    }
+  };
 
   const login = async (email: string, password: string): Promise<boolean> => {
     setIsLoading(true);
@@ -98,6 +129,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('hmis_user', JSON.stringify(userWithoutPassword));
       toast.success(`Welcome back, ${userWithoutPassword.name}!`);
       setIsLoading(false);
+      
+      // Redirect to role-specific dashboard
+      redirectToDashboardBasedOnRole(userWithoutPassword.role);
       return true;
     }
     
@@ -133,7 +167,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, isLoading, forgotPassword }}>
+    <AuthContext.Provider value={{ user, login, logout, isLoading, forgotPassword, redirectToDashboard }}>
       {children}
     </AuthContext.Provider>
   );

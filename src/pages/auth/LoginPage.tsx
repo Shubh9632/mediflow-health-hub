@@ -1,6 +1,6 @@
 
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,15 +11,19 @@ import { HeartPulse, Loader2, Hospital } from 'lucide-react';
 const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { login, isLoading } = useAuth();
-  const navigate = useNavigate();
+  const { login, isLoading, user, redirectToDashboard } = useAuth();
+
+  // If user is already logged in, redirect to their dashboard
+  useEffect(() => {
+    if (user) {
+      redirectToDashboard();
+    }
+  }, [user, redirectToDashboard]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const success = await login(email, password);
-    if (success) {
-      navigate('/');
-    }
+    await login(email, password);
+    // No need to navigate here, the login function will handle the redirect
   };
 
   const handleDemoLogin = async (role: string) => {
@@ -46,6 +50,7 @@ const LoginPage = () => {
     }
     
     await login(email, password);
+    // No need to navigate here, the login function will handle the redirect
   };
 
   return (

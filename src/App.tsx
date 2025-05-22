@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { useAuth } from "./context/AuthContext";
 
 // Layouts
 import DashboardLayout from "./components/layout/DashboardLayout";
@@ -33,6 +34,28 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
+// Root redirect component
+const RootRedirect = () => {
+  const { user } = useAuth();
+  
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  
+  switch (user.role) {
+    case 'admin':
+      return <Navigate to="/admin" replace />;
+    case 'doctor':
+      return <Navigate to="/doctor" replace />;
+    case 'receptionist':
+      return <Navigate to="/receptionist" replace />;
+    case 'patient':
+      return <Navigate to="/patient" replace />;
+    default:
+      return <Navigate to="/login" replace />;
+  }
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -43,8 +66,8 @@ const App = () => (
             <Route path="/login" element={<LoginPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
-            {/* Redirect root to appropriate dashboard based on role */}
-            <Route path="/" element={<Navigate to="/login" replace />} />
+            {/* Redirect root based on user role */}
+            <Route path="/" element={<RootRedirect />} />
 
             {/* Protected Admin Routes */}
             <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
@@ -52,9 +75,9 @@ const App = () => (
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="/admin/patients" element={<PatientsManagement />} />
                 <Route path="/admin/appointments" element={<AppointmentsManagement />} />
-                <Route path="/admin/doctors" element={<PatientsManagement />} /> {/* Could be replaced with actual DoctorsManagement */}
-                <Route path="/admin/analytics" element={<AdminDashboard />} /> {/* Could be replaced with actual Analytics */}
-                <Route path="/admin/settings" element={<AdminDashboard />} /> {/* Could be replaced with actual Settings */}
+                <Route path="/admin/doctors" element={<PatientsManagement />} />
+                <Route path="/admin/analytics" element={<AdminDashboard />} />
+                <Route path="/admin/settings" element={<AdminDashboard />} />
               </Route>
             </Route>
 
@@ -64,7 +87,7 @@ const App = () => (
                 <Route path="/doctor" element={<DoctorDashboard />} />
                 <Route path="/doctor/appointments" element={<AppointmentsManagement />} />
                 <Route path="/doctor/patients" element={<PatientsManagement />} />
-                <Route path="/doctor/medical-records" element={<DoctorDashboard />} /> {/* Could be replaced with actual MedicalRecords */}
+                <Route path="/doctor/medical-records" element={<DoctorDashboard />} />
               </Route>
             </Route>
 
@@ -74,7 +97,7 @@ const App = () => (
                 <Route path="/receptionist" element={<ReceptionistDashboard />} />
                 <Route path="/receptionist/appointments" element={<AppointmentsManagement />} />
                 <Route path="/receptionist/patients" element={<PatientsManagement />} />
-                <Route path="/receptionist/check-in" element={<ReceptionistDashboard />} /> {/* Could be replaced with actual CheckIn */}
+                <Route path="/receptionist/check-in" element={<ReceptionistDashboard />} />
               </Route>
             </Route>
 
@@ -83,8 +106,8 @@ const App = () => (
               <Route element={<DashboardLayout />}>
                 <Route path="/patient" element={<PatientDashboard />} />
                 <Route path="/patient/appointments" element={<AppointmentsManagement />} />
-                <Route path="/patient/medical-records" element={<PatientDashboard />} /> {/* Could be replaced with actual PatientRecords */}
-                <Route path="/patient/profile" element={<PatientDashboard />} /> {/* Could be replaced with actual PatientProfile */}
+                <Route path="/patient/medical-records" element={<PatientDashboard />} />
+                <Route path="/patient/profile" element={<PatientDashboard />} />
               </Route>
             </Route>
 
